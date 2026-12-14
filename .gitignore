@@ -1,0 +1,21 @@
+# Maven
+target/
+
+# Java / compiled files
+*.class
+*.log
+
+# IDE (Eclipse / IntelliJ / VS Code)
+.settings/
+.classpath
+.project
+.idea/
+*.iml
+.vscode/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Temporary exports
+*.tmp
