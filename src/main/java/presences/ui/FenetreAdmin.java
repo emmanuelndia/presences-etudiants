@@ -66,7 +66,7 @@ public class FenetreAdmin extends JFrame {
     private final JComboBox<Enseignant> comboAffEnseignant = new JComboBox<>();
 
     public FenetreAdmin() {
-        super("Gestion des présences — Espace Administrateur");
+        super("Gestion des présences - Administration");
         Utilisateur courant = Session.utilisateurCourant();
         if (!(courant instanceof Administrateur admin)) {
             throw new IllegalStateException("Aucun administrateur connecté.");
@@ -87,7 +87,7 @@ public class FenetreAdmin extends JFrame {
         entete.setBackground(new Color(33, 64, 115));
         entete.setBorder(BorderFactory.createEmptyBorder(10, 16, 10, 16));
 
-        JLabel titre = new JLabel("Espace Administrateur — " + administrateur.getNomComplet().trim());
+        JLabel titre = new JLabel("Administration : " + administrateur.getNomComplet().trim());
         titre.setForeground(Color.WHITE);
         titre.setFont(new Font("SansSerif", Font.BOLD, 16));
         entete.add(titre, BorderLayout.WEST);

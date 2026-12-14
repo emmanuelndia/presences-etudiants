@@ -55,6 +55,6 @@ public class Affectation {
 
     @Override
     public String toString() {
-        return (classe != null ? classe.getNom() : "") + " — " + (matiere != null ? matiere.getLibelle() : "");
+        return (classe != null ? classe.getNom() : "") + " - " + (matiere != null ? matiere.getLibelle() : "");
     }
 }

@@ -23,7 +23,7 @@ public class FenetreEnseignant extends JFrame {
     private EcranHistorique ecranHistorique;
 
     public FenetreEnseignant() {
-        super("Gestion des présences — Espace Enseignant");
+        super("Gestion des présences - Enseignant");
         Utilisateur courant = Session.utilisateurCourant();
         if (!(courant instanceof Enseignant ens)) {
             throw new IllegalStateException("Aucun enseignant connecté.");
@@ -43,7 +43,7 @@ public class FenetreEnseignant extends JFrame {
         entete.setBackground(new Color(33, 64, 115));
         entete.setBorder(BorderFactory.createEmptyBorder(10, 16, 10, 16));
 
-        JLabel titre = new JLabel("Espace Enseignant — " + enseignant.getNomComplet().trim());
+        JLabel titre = new JLabel("Enseignant : " + enseignant.getNomComplet().trim());
         titre.setForeground(Color.WHITE);
         titre.setFont(new Font("SansSerif", Font.BOLD, 16));
         entete.add(titre, BorderLayout.WEST);

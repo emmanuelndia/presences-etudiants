@@ -36,7 +36,7 @@ public class EcranConnexion extends JFrame {
     private final JButton boutonConnecter = new JButton("Se connecter");
 
     public EcranConnexion() {
-        super("Gestion des présences — Connexion");
+        super("Gestion des présences - Connexion");
         construireInterface();
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(440, 320);
@@ -54,7 +54,7 @@ public class EcranConnexion extends JFrame {
         JLabel titre = new JLabel("Gestion des présences", SwingConstants.CENTER);
         titre.setFont(new Font("SansSerif", Font.BOLD, 20));
         titre.setForeground(new Color(33, 64, 115));
-        JLabel sousTitre = new JLabel("Licence 3 DASI — Authentification", SwingConstants.CENTER);
+        JLabel sousTitre = new JLabel("Licence 3 DASI | Authentification", SwingConstants.CENTER);
         sousTitre.setForeground(Color.GRAY);
         entete.add(titre, BorderLayout.CENTER);
         entete.add(sousTitre, BorderLayout.SOUTH);
