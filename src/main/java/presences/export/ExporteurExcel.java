@@ -25,7 +25,7 @@ import java.time.format.DateTimeFormatter;
  */
 public class ExporteurExcel implements Exporteur {
 
-    private static final DateTimeFormatter FORMAT_DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
+    private static final DateTimeFormatter FORMAT_DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     @Override
     public void exporter(FicheAppel fiche, String chemin) throws IOException {
@@ -34,11 +34,17 @@ public class ExporteurExcel implements Exporteur {
 
             Sheet feuille = classeur.createSheet("Fiche de présence");
 
-            // Styles
+            // Styles sobres et imprimables en noir et blanc
+            Font fontSousTitre = classeur.createFont();
+            fontSousTitre.setFontHeightInPoints((short) 10);
+            fontSousTitre.setColor(IndexedColors.GREY_50_PERCENT.getIndex());
+            CellStyle styleSousTitre = classeur.createCellStyle();
+            styleSousTitre.setFont(fontSousTitre);
+            styleSousTitre.setAlignment(HorizontalAlignment.CENTER);
+
             Font fontTitre = classeur.createFont();
             fontTitre.setBold(true);
             fontTitre.setFontHeightInPoints((short) 14);
-            fontTitre.setColor(IndexedColors.DARK_BLUE.getIndex());
             CellStyle styleTitre = classeur.createCellStyle();
             styleTitre.setFont(fontTitre);
             styleTitre.setAlignment(HorizontalAlignment.CENTER);
@@ -50,10 +56,9 @@ public class ExporteurExcel implements Exporteur {
 
             Font fontEntete = classeur.createFont();
             fontEntete.setBold(true);
-            fontEntete.setColor(IndexedColors.WHITE.getIndex());
             CellStyle styleEntete = classeur.createCellStyle();
             styleEntete.setFont(fontEntete);
-            styleEntete.setFillForegroundColor(IndexedColors.DARK_BLUE.getIndex());
+            styleEntete.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
             styleEntete.setFillPattern(FillPatternType.SOLID_FOREGROUND);
             styleEntete.setAlignment(HorizontalAlignment.CENTER);
             appliquerBordures(styleEntete);
@@ -65,21 +70,33 @@ public class ExporteurExcel implements Exporteur {
             styleCentre.setAlignment(HorizontalAlignment.CENTER);
             appliquerBordures(styleCentre);
 
+            CellStyle styleSignature = classeur.createCellStyle();
+            styleSignature.setAlignment(HorizontalAlignment.RIGHT);
+
             // Titre
-            Row rowTitre = feuille.createRow(0);
+            Row rowSousTitre = feuille.createRow(0);
+            Cell cellSousTitre = rowSousTitre.createCell(0);
+            cellSousTitre.setCellValue("Année académique 2026-2027");
+            cellSousTitre.setCellStyle(styleSousTitre);
+            feuille.addMergedRegion(new CellRangeAddress(0, 0, 0, 4));
+
+            Row rowTitre = feuille.createRow(1);
             Cell cellTitre = rowTitre.createCell(0);
             cellTitre.setCellValue("FICHE DE PRÉSENCE");
             cellTitre.setCellStyle(styleTitre);
-            feuille.addMergedRegion(new CellRangeAddress(0, 0, 0, 4));
+            feuille.addMergedRegion(new CellRangeAddress(1, 1, 0, 4));
 
-            // Métadonnées
-            ecrireInfo(feuille, 2, "Date et heure", fiche.getDateHeure().format(FORMAT_DATE), styleLabel);
-            ecrireInfo(feuille, 3, "Enseignant", fiche.getNomEnseignant(), styleLabel);
-            ecrireInfo(feuille, 4, "Classe", fiche.getNomClasse(), styleLabel);
-            ecrireInfo(feuille, 5, "Matière", fiche.getLibelleMatiere(), styleLabel);
+            // Métadonnées sur 2 colonnes
+            Row rowInfo1 = feuille.createRow(3);
+            ecrirePaire(rowInfo1, 0, "Classe : ", fiche.getNomClasse(), styleLabel);
+            ecrirePaire(rowInfo1, 3, "Date et heure : ", fiche.getDateHeure().format(FORMAT_DATE), styleLabel);
+
+            Row rowInfo2 = feuille.createRow(4);
+            ecrirePaire(rowInfo2, 0, "Matière : ", fiche.getLibelleMatiere(), styleLabel);
+            ecrirePaire(rowInfo2, 3, "Enseignant : ", fiche.getNomEnseignant(), styleLabel);
 
             // En-têtes du tableau
-            int indexEntete = 7;
+            int indexEntete = 6;
             Row rowEntete = feuille.createRow(indexEntete);
             String[] entetes = {"N°", "Matricule", "Nom", "Prénom", "Statut"};
             for (int i = 0; i < entetes.length; i++) {
@@ -120,19 +137,26 @@ public class ExporteurExcel implements Exporteur {
                 cPrenom.setCellStyle(styleCellule);
 
                 Cell cStatut = row.createCell(4);
-                cStatut.setCellValue(estPresent ? "PRÉSENT" : "ABSENT");
+                cStatut.setCellValue(estPresent ? "Présent" : "Absent");
                 cStatut.setCellStyle(styleCentre);
             }
 
-            // Totaux
+            // Totaux simples
             Row rowTotal = feuille.createRow(rowIndex + 1);
             Cell cellTotal = rowTotal.createCell(0);
             cellTotal.setCellValue(String.format(
-                    "Total présents : %d    |    Total absents : %d    |    Effectif : %d",
-                    totalPresents, totalAbsents, totalPresents + totalAbsents
+                    "Effectif : %d   -   Présents : %d   -   Absents : %d",
+                    totalPresents + totalAbsents, totalPresents, totalAbsents
             ));
             cellTotal.setCellStyle(styleLabel);
             feuille.addMergedRegion(new CellRangeAddress(rowIndex + 1, rowIndex + 1, 0, 4));
+
+            // Zone signature
+            Row rowSig = feuille.createRow(rowIndex + 3);
+            Cell cellSig = rowSig.createCell(0);
+            cellSig.setCellValue("Signature de l'enseignant : _______________________");
+            cellSig.setCellStyle(styleSignature);
+            feuille.addMergedRegion(new CellRangeAddress(rowIndex + 3, rowIndex + 3, 0, 4));
 
             for (int i = 0; i < entetes.length; i++) {
                 feuille.autoSizeColumn(i);
@@ -143,14 +167,12 @@ public class ExporteurExcel implements Exporteur {
         }
     }
 
-    private void ecrireInfo(Sheet feuille, int indexLigne, String label, String valeur, CellStyle styleLabel) {
-        Row row = feuille.createRow(indexLigne);
-        Cell cLabel = row.createCell(0);
+    private void ecrirePaire(Row row, int colDebut, String label, String valeur, CellStyle styleLabel) {
+        Cell cLabel = row.createCell(colDebut);
         cLabel.setCellValue(label);
         cLabel.setCellStyle(styleLabel);
-        Cell cVal = row.createCell(1);
+        Cell cVal = row.createCell(colDebut + 1);
         cVal.setCellValue(valeur != null ? valeur : "");
-        feuille.addMergedRegion(new CellRangeAddress(indexLigne, indexLigne, 1, 4));
     }
 
     private void appliquerBordures(CellStyle style) {
